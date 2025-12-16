@@ -62,11 +62,17 @@ const storage = {
         return result.success ? result.data : {};
     },
     async setConfig(config) {
-        if (!ipcRenderer) { mockStorage.config = config; return { success: true }; }
+        if (!ipcRenderer) {
+            mockStorage.config = config;
+            return { success: true };
+        }
         return ipcRenderer.invoke('storage:set-config', config);
     },
     async updateConfig(key, value) {
-        if (!ipcRenderer) { mockStorage.config[key] = value; return { success: true }; }
+        if (!ipcRenderer) {
+            mockStorage.config[key] = value;
+            return { success: true };
+        }
         return ipcRenderer.invoke('storage:update-config', key, value);
     },
     async getCredentials() {
@@ -75,7 +81,10 @@ const storage = {
         return result.success ? result.data : {};
     },
     async setCredentials(credentials) {
-        if (!ipcRenderer) { mockStorage.credentials = credentials; return { success: true }; }
+        if (!ipcRenderer) {
+            mockStorage.credentials = credentials;
+            return { success: true };
+        }
         return ipcRenderer.invoke('storage:set-credentials', credentials);
     },
     async getApiKey() {
@@ -93,11 +102,17 @@ const storage = {
         return result.success ? result.data : {};
     },
     async setPreferences(preferences) {
-        if (!ipcRenderer) { mockStorage.preferences = preferences; return { success: true }; }
+        if (!ipcRenderer) {
+            mockStorage.preferences = preferences;
+            return { success: true };
+        }
         return ipcRenderer.invoke('storage:set-preferences', preferences);
     },
     async updatePreference(key, value) {
-        if (!ipcRenderer) { mockStorage.preferences[key] = value; return { success: true }; }
+        if (!ipcRenderer) {
+            mockStorage.preferences[key] = value;
+            return { success: true };
+        }
         return ipcRenderer.invoke('storage:update-preference', key, value);
     },
     async getKeybinds() {
@@ -106,7 +121,10 @@ const storage = {
         return result.success ? result.data : null;
     },
     async setKeybinds(keybinds) {
-        if (!ipcRenderer) { mockStorage.keybinds = keybinds; return { success: true }; }
+        if (!ipcRenderer) {
+            mockStorage.keybinds = keybinds;
+            return { success: true };
+        }
         return ipcRenderer.invoke('storage:set-keybinds', keybinds);
     },
     async getAllSessions() {
@@ -160,6 +178,9 @@ async function loadPreferencesCache() {
 }
 
 // ============ GEMINI INITIALIZATION ============
+/**
+ * UI intentionally hides API errors and cooldowns for minimal user distraction.
+ */
 async function initializeGemini(selectedProfile = 'interview', selectedLanguage = 'en-US') {
     if (!ipcRenderer) {
         console.warn('initializeGemini: Not running in Electron');
@@ -170,9 +191,11 @@ async function initializeGemini(selectedProfile = 'interview', selectedLanguage 
         const prefs = await storage.getPreferences();
         const success = await ipcRenderer.invoke('initialize-gemini', apiKey, prefs.customPrompt || '', selectedProfile, selectedLanguage);
         if (success) {
-            appRef.setStatus('Live');
+            appRef.setStatus('Working');
         } else {
-            appRef.setStatus('error');
+            // Hide errors from user - just show Idle
+            console.log('[Internal] Gemini init failed - UI stays calm');
+            appRef.setStatus('Idle');
         }
         return success;
     }
@@ -232,7 +255,7 @@ async function startMicrophoneCapture() {
             const base64Audio = btoa(String.fromCharCode(...uint8Array));
             ipcRenderer.invoke('send-mic-audio-content', {
                 data: base64Audio,
-                mimeType: 'audio/pcm;rate=24000'
+                mimeType: 'audio/pcm;rate=24000',
             });
         };
 
@@ -330,7 +353,7 @@ function setupSystemAudioCapture(audioTrack) {
         const base64Audio = btoa(String.fromCharCode(...uint8Array));
         ipcRenderer.invoke('send-audio-content', {
             data: base64Audio,
-            mimeType: 'audio/pcm;rate=24000'
+            mimeType: 'audio/pcm;rate=24000',
         });
     };
 
@@ -355,7 +378,7 @@ function captureScreenshot() {
     offscreenCanvas.height = height;
 
     offscreenContext.drawImage(hiddenVideo, 0, 0, width, height);
-    
+
     // Use toBlob + FileReader like the original implementation
     offscreenCanvas.toBlob(
         async blob => {
@@ -412,7 +435,7 @@ function captureManualScreenshot() {
     offscreenCanvas.height = height;
 
     offscreenContext.drawImage(hiddenVideo, 0, 0, width, height);
-    
+
     // Use toBlob + FileReader like the original implementation
     offscreenCanvas.toBlob(
         async blob => {
@@ -532,84 +555,144 @@ const theme = {
     themes: {
         dark: {
             background: '#1e1e1e',
-            text: '#e0e0e0', textSecondary: '#a0a0a0', textMuted: '#6b6b6b',
-            border: '#333333', accent: '#ffffff',
-            btnPrimaryBg: '#ffffff', btnPrimaryText: '#000000', btnPrimaryHover: '#e0e0e0',
-            tooltipBg: '#1a1a1a', tooltipText: '#ffffff',
-            keyBg: 'rgba(255,255,255,0.1)'
+            text: '#e0e0e0',
+            textSecondary: '#a0a0a0',
+            textMuted: '#6b6b6b',
+            border: '#333333',
+            accent: '#ffffff',
+            btnPrimaryBg: '#ffffff',
+            btnPrimaryText: '#000000',
+            btnPrimaryHover: '#e0e0e0',
+            tooltipBg: '#1a1a1a',
+            tooltipText: '#ffffff',
+            keyBg: 'rgba(255,255,255,0.1)',
         },
         light: {
             background: '#ffffff',
-            text: '#1a1a1a', textSecondary: '#555555', textMuted: '#888888',
-            border: '#e0e0e0', accent: '#000000',
-            btnPrimaryBg: '#1a1a1a', btnPrimaryText: '#ffffff', btnPrimaryHover: '#333333',
-            tooltipBg: '#1a1a1a', tooltipText: '#ffffff',
-            keyBg: 'rgba(0,0,0,0.1)'
+            text: '#1a1a1a',
+            textSecondary: '#555555',
+            textMuted: '#888888',
+            border: '#e0e0e0',
+            accent: '#000000',
+            btnPrimaryBg: '#1a1a1a',
+            btnPrimaryText: '#ffffff',
+            btnPrimaryHover: '#333333',
+            tooltipBg: '#1a1a1a',
+            tooltipText: '#ffffff',
+            keyBg: 'rgba(0,0,0,0.1)',
         },
         midnight: {
             background: '#0d1117',
-            text: '#c9d1d9', textSecondary: '#8b949e', textMuted: '#6e7681',
-            border: '#30363d', accent: '#58a6ff',
-            btnPrimaryBg: '#58a6ff', btnPrimaryText: '#0d1117', btnPrimaryHover: '#79b8ff',
-            tooltipBg: '#161b22', tooltipText: '#c9d1d9',
-            keyBg: 'rgba(88,166,255,0.15)'
+            text: '#c9d1d9',
+            textSecondary: '#8b949e',
+            textMuted: '#6e7681',
+            border: '#30363d',
+            accent: '#58a6ff',
+            btnPrimaryBg: '#58a6ff',
+            btnPrimaryText: '#0d1117',
+            btnPrimaryHover: '#79b8ff',
+            tooltipBg: '#161b22',
+            tooltipText: '#c9d1d9',
+            keyBg: 'rgba(88,166,255,0.15)',
         },
         sepia: {
             background: '#f4ecd8',
-            text: '#5c4b37', textSecondary: '#7a6a56', textMuted: '#998875',
-            border: '#d4c8b0', accent: '#8b4513',
-            btnPrimaryBg: '#5c4b37', btnPrimaryText: '#f4ecd8', btnPrimaryHover: '#7a6a56',
-            tooltipBg: '#5c4b37', tooltipText: '#f4ecd8',
-            keyBg: 'rgba(92,75,55,0.15)'
+            text: '#5c4b37',
+            textSecondary: '#7a6a56',
+            textMuted: '#998875',
+            border: '#d4c8b0',
+            accent: '#8b4513',
+            btnPrimaryBg: '#5c4b37',
+            btnPrimaryText: '#f4ecd8',
+            btnPrimaryHover: '#7a6a56',
+            tooltipBg: '#5c4b37',
+            tooltipText: '#f4ecd8',
+            keyBg: 'rgba(92,75,55,0.15)',
         },
         nord: {
             background: '#2e3440',
-            text: '#eceff4', textSecondary: '#d8dee9', textMuted: '#4c566a',
-            border: '#3b4252', accent: '#88c0d0',
-            btnPrimaryBg: '#88c0d0', btnPrimaryText: '#2e3440', btnPrimaryHover: '#8fbcbb',
-            tooltipBg: '#3b4252', tooltipText: '#eceff4',
-            keyBg: 'rgba(136,192,208,0.15)'
+            text: '#eceff4',
+            textSecondary: '#d8dee9',
+            textMuted: '#4c566a',
+            border: '#3b4252',
+            accent: '#88c0d0',
+            btnPrimaryBg: '#88c0d0',
+            btnPrimaryText: '#2e3440',
+            btnPrimaryHover: '#8fbcbb',
+            tooltipBg: '#3b4252',
+            tooltipText: '#eceff4',
+            keyBg: 'rgba(136,192,208,0.15)',
         },
         dracula: {
             background: '#282a36',
-            text: '#f8f8f2', textSecondary: '#bd93f9', textMuted: '#6272a4',
-            border: '#44475a', accent: '#ff79c6',
-            btnPrimaryBg: '#ff79c6', btnPrimaryText: '#282a36', btnPrimaryHover: '#ff92d0',
-            tooltipBg: '#44475a', tooltipText: '#f8f8f2',
-            keyBg: 'rgba(255,121,198,0.15)'
+            text: '#f8f8f2',
+            textSecondary: '#bd93f9',
+            textMuted: '#6272a4',
+            border: '#44475a',
+            accent: '#ff79c6',
+            btnPrimaryBg: '#ff79c6',
+            btnPrimaryText: '#282a36',
+            btnPrimaryHover: '#ff92d0',
+            tooltipBg: '#44475a',
+            tooltipText: '#f8f8f2',
+            keyBg: 'rgba(255,121,198,0.15)',
         },
         monokai: {
             background: '#272822',
-            text: '#f8f8f2', textSecondary: '#a6e22e', textMuted: '#75715e',
-            border: '#3e3d32', accent: '#f92672',
-            btnPrimaryBg: '#a6e22e', btnPrimaryText: '#272822', btnPrimaryHover: '#bef24d',
-            tooltipBg: '#3e3d32', tooltipText: '#f8f8f2',
-            keyBg: 'rgba(166,226,46,0.15)'
+            text: '#f8f8f2',
+            textSecondary: '#a6e22e',
+            textMuted: '#75715e',
+            border: '#3e3d32',
+            accent: '#f92672',
+            btnPrimaryBg: '#a6e22e',
+            btnPrimaryText: '#272822',
+            btnPrimaryHover: '#bef24d',
+            tooltipBg: '#3e3d32',
+            tooltipText: '#f8f8f2',
+            keyBg: 'rgba(166,226,46,0.15)',
         },
         ocean: {
             background: '#1b2838',
-            text: '#c7d5e0', textSecondary: '#66c0f4', textMuted: '#4a6278',
-            border: '#2a475e', accent: '#66c0f4',
-            btnPrimaryBg: '#66c0f4', btnPrimaryText: '#1b2838', btnPrimaryHover: '#8ed0f8',
-            tooltipBg: '#2a475e', tooltipText: '#c7d5e0',
-            keyBg: 'rgba(102,192,244,0.15)'
+            text: '#c7d5e0',
+            textSecondary: '#66c0f4',
+            textMuted: '#4a6278',
+            border: '#2a475e',
+            accent: '#66c0f4',
+            btnPrimaryBg: '#66c0f4',
+            btnPrimaryText: '#1b2838',
+            btnPrimaryHover: '#8ed0f8',
+            tooltipBg: '#2a475e',
+            tooltipText: '#c7d5e0',
+            keyBg: 'rgba(102,192,244,0.15)',
         },
         forest: {
             background: '#1e2a1e',
-            text: '#c8d6c8', textSecondary: '#7cb342', textMuted: '#4a5a4a',
-            border: '#2d3d2d', accent: '#7cb342',
-            btnPrimaryBg: '#7cb342', btnPrimaryText: '#1e2a1e', btnPrimaryHover: '#9ccc65',
-            tooltipBg: '#2d3d2d', tooltipText: '#c8d6c8',
-            keyBg: 'rgba(124,179,66,0.15)'
+            text: '#c8d6c8',
+            textSecondary: '#7cb342',
+            textMuted: '#4a5a4a',
+            border: '#2d3d2d',
+            accent: '#7cb342',
+            btnPrimaryBg: '#7cb342',
+            btnPrimaryText: '#1e2a1e',
+            btnPrimaryHover: '#9ccc65',
+            tooltipBg: '#2d3d2d',
+            tooltipText: '#c8d6c8',
+            keyBg: 'rgba(124,179,66,0.15)',
         },
         rose: {
             background: '#2d1f2d',
-            text: '#e8d5e8', textSecondary: '#e91e63', textMuted: '#5a4a5a',
-            border: '#3d2d3d', accent: '#e91e63',
-            btnPrimaryBg: '#e91e63', btnPrimaryText: '#2d1f2d', btnPrimaryHover: '#f06292',
-            tooltipBg: '#3d2d3d', tooltipText: '#e8d5e8',
-            keyBg: 'rgba(233,30,99,0.15)'
-        }
+            text: '#e8d5e8',
+            textSecondary: '#e91e63',
+            textMuted: '#5a4a5a',
+            border: '#3d2d3d',
+            accent: '#e91e63',
+            btnPrimaryBg: '#e91e63',
+            btnPrimaryText: '#2d1f2d',
+            btnPrimaryHover: '#f06292',
+            tooltipBg: '#3d2d3d',
+            tooltipText: '#e8d5e8',
+            keyBg: 'rgba(233,30,99,0.15)',
+        },
     },
     currentTheme: 'dark',
     async load() {
@@ -621,7 +704,7 @@ const theme = {
         const t = this.themes[themeName] || this.themes.dark;
         this.currentTheme = themeName;
         const root = document.documentElement;
-        
+
         root.style.setProperty('--text-color', t.text);
         root.style.setProperty('--text-secondary', t.textSecondary);
         root.style.setProperty('--text-muted', t.textMuted);
@@ -650,7 +733,7 @@ const theme = {
     },
     getCurrentTheme() {
         return this.currentTheme;
-    }
+    },
 };
 
 // ============ IPC EVENT LISTENERS ============
@@ -659,38 +742,40 @@ if (ipcRenderer) {
         console.log('Clearing all data...');
         await storage.clearAll();
     });
+
+    // Note: rate-limit-warning event removed - backend now skips cycles silently
 }
 
 // ============ GLOBAL CHEATING DADDY OBJECT ============
 const cheatingDaddy = {
-    getVersion: async () => ipcRenderer ? ipcRenderer.invoke('get-app-version') : '0.0.0-dev',
-    
+    getVersion: async () => (ipcRenderer ? ipcRenderer.invoke('get-app-version') : '0.0.0-dev'),
+
     // React app interface - these connect to React component methods
     element: () => ({ handleStart: appRef.handleStart }),
     e: () => ({ handleStart: appRef.handleStart }),
     getCurrentView: () => appRef.getCurrentView(),
     getLayoutMode: () => appRef.getLayoutMode(),
-    
+
     setStatus: text => appRef.setStatus(text),
     addNewResponse: response => appRef.addNewResponse(response),
     updateCurrentResponse: response => appRef.updateCurrentResponse(response),
-    
+
     // Core functionality
     initializeGemini,
     startCapture,
     stopCapture,
     sendTextMessage,
     handleShortcut,
-    
+
     // Storage API
     storage,
-    
+
     // Theme API
     theme,
-    
+
     // Refresh preferences cache
     refreshPreferencesCache: loadPreferencesCache,
-    
+
     // Platform detection
     isLinux,
     isMacOS,

@@ -20,24 +20,63 @@ function OnboardingView({ onComplete = () => {}, onClose = () => {} }) {
     const transitionDuration = 800;
 
     // Subtle dark color schemes for each slide
-    const colorSchemes = useMemo(() => [
-        // Slide 1 - Welcome (Very dark purple/gray)
-        [[25, 25, 35], [20, 20, 30], [30, 25, 40], [15, 15, 25], [35, 30, 45], [10, 10, 20]],
-        // Slide 2 - Privacy (Dark blue-gray)
-        [[20, 25, 35], [15, 20, 30], [25, 30, 40], [10, 15, 25], [30, 35, 45], [5, 10, 20]],
-        // Slide 3 - Context (Dark neutral)
-        [[25, 25, 25], [20, 20, 20], [30, 30, 30], [15, 15, 15], [35, 35, 35], [10, 10, 10]],
-        // Slide 4 - Features (Dark green-gray)
-        [[20, 30, 25], [15, 25, 20], [25, 35, 30], [10, 20, 15], [30, 40, 35], [5, 15, 10]],
-        // Slide 5 - Complete (Dark warm gray)
-        [[30, 25, 20], [25, 20, 15], [35, 30, 25], [20, 15, 10], [40, 35, 30], [15, 10, 5]],
-    ], []);
+    const colorSchemes = useMemo(
+        () => [
+            // Slide 1 - Welcome (Very dark purple/gray)
+            [
+                [25, 25, 35],
+                [20, 20, 30],
+                [30, 25, 40],
+                [15, 15, 25],
+                [35, 30, 45],
+                [10, 10, 20],
+            ],
+            // Slide 2 - Privacy (Dark blue-gray)
+            [
+                [20, 25, 35],
+                [15, 20, 30],
+                [25, 30, 40],
+                [10, 15, 25],
+                [30, 35, 45],
+                [5, 10, 20],
+            ],
+            // Slide 3 - Context (Dark neutral)
+            [
+                [25, 25, 25],
+                [20, 20, 20],
+                [30, 30, 30],
+                [15, 15, 15],
+                [35, 35, 35],
+                [10, 10, 10],
+            ],
+            // Slide 4 - Features (Dark green-gray)
+            [
+                [20, 30, 25],
+                [15, 25, 20],
+                [25, 35, 30],
+                [10, 20, 15],
+                [30, 40, 35],
+                [5, 15, 10],
+            ],
+            // Slide 5 - Complete (Dark warm gray)
+            [
+                [30, 25, 20],
+                [25, 20, 15],
+                [35, 30, 25],
+                [20, 15, 10],
+                [40, 35, 30],
+                [15, 10, 5],
+            ],
+        ],
+        []
+    );
 
     const slides = [
         {
             icon: 'assets/onboarding/welcome.svg',
             title: 'Welcome to Cheating Daddy',
-            content: 'Your AI assistant that listens and watches, then provides intelligent suggestions automatically during interviews and meetings.',
+            content:
+                'Your AI assistant that listens and watches, then provides intelligent suggestions automatically during interviews and meetings.',
         },
         {
             icon: 'assets/onboarding/security.svg',
@@ -63,7 +102,7 @@ function OnboardingView({ onComplete = () => {}, onClose = () => {} }) {
         },
     ];
 
-    const easeInOutCubic = (t) => {
+    const easeInOutCubic = t => {
         return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     };
 
@@ -78,66 +117,69 @@ function OnboardingView({ onComplete = () => {}, onClose = () => {} }) {
         });
     };
 
-    const drawGradient = useCallback((timestamp, ctx, canvas, slideIndex) => {
-        if (!ctx || !canvas) return;
+    const drawGradient = useCallback(
+        (timestamp, ctx, canvas, slideIndex) => {
+            if (!ctx || !canvas) return;
 
-        const { width, height } = canvas;
-        let colors = colorSchemes[slideIndex];
+            const { width, height } = canvas;
+            let colors = colorSchemes[slideIndex];
 
-        const state = transitionStateRef.current;
-        if (state.isTransitioning && state.previousColorScheme) {
-            const elapsed = timestamp - state.transitionStartTime;
-            const progress = Math.min(elapsed / transitionDuration, 1);
-            const easedProgress = easeInOutCubic(progress);
+            const state = transitionStateRef.current;
+            if (state.isTransitioning && state.previousColorScheme) {
+                const elapsed = timestamp - state.transitionStartTime;
+                const progress = Math.min(elapsed / transitionDuration, 1);
+                const easedProgress = easeInOutCubic(progress);
 
-            colors = interpolateColorSchemes(state.previousColorScheme, colorSchemes[slideIndex], easedProgress);
+                colors = interpolateColorSchemes(state.previousColorScheme, colorSchemes[slideIndex], easedProgress);
 
-            if (progress >= 1) {
-                state.isTransitioning = false;
-                state.previousColorScheme = null;
+                if (progress >= 1) {
+                    state.isTransitioning = false;
+                    state.previousColorScheme = null;
+                }
             }
-        }
 
-        const time = timestamp * 0.0005;
+            const time = timestamp * 0.0005;
 
-        const flowX = Math.sin(time * 0.7) * width * 0.3;
-        const flowY = Math.cos(time * 0.5) * height * 0.2;
+            const flowX = Math.sin(time * 0.7) * width * 0.3;
+            const flowY = Math.cos(time * 0.5) * height * 0.2;
 
-        const gradient = ctx.createLinearGradient(flowX, flowY, width + flowX * 0.5, height + flowY * 0.5);
+            const gradient = ctx.createLinearGradient(flowX, flowY, width + flowX * 0.5, height + flowY * 0.5);
 
-        colors.forEach((color, index) => {
-            const offset = index / (colors.length - 1);
-            const wave = Math.sin(time + index * 0.3) * 0.05;
+            colors.forEach((color, index) => {
+                const offset = index / (colors.length - 1);
+                const wave = Math.sin(time + index * 0.3) * 0.05;
 
-            const r = Math.max(0, Math.min(255, color[0] + wave * 5));
-            const g = Math.max(0, Math.min(255, color[1] + wave * 5));
-            const b = Math.max(0, Math.min(255, color[2] + wave * 5));
+                const r = Math.max(0, Math.min(255, color[0] + wave * 5));
+                const g = Math.max(0, Math.min(255, color[1] + wave * 5));
+                const b = Math.max(0, Math.min(255, color[2] + wave * 5));
 
-            gradient.addColorStop(offset, `rgb(${r}, ${g}, ${b})`);
-        });
+                gradient.addColorStop(offset, `rgb(${r}, ${g}, ${b})`);
+            });
 
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
 
-        // Add radial gradient overlay
-        const centerX = width * 0.5 + Math.sin(time * 0.3) * width * 0.15;
-        const centerY = height * 0.5 + Math.cos(time * 0.4) * height * 0.1;
-        const radius = Math.max(width, height) * 0.8;
+            // Add radial gradient overlay
+            const centerX = width * 0.5 + Math.sin(time * 0.3) * width * 0.15;
+            const centerY = height * 0.5 + Math.cos(time * 0.4) * height * 0.1;
+            const radius = Math.max(width, height) * 0.8;
 
-        const radialGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
+            const radialGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
 
-        radialGradient.addColorStop(0, `rgba(${colors[0][0] + 10}, ${colors[0][1] + 10}, ${colors[0][2] + 10}, 0.1)`);
-        radialGradient.addColorStop(0.5, `rgba(${colors[2][0]}, ${colors[2][1]}, ${colors[2][2]}, 0.05)`);
-        radialGradient.addColorStop(
-            1,
-            `rgba(${colors[colors.length - 1][0]}, ${colors[colors.length - 1][1]}, ${colors[colors.length - 1][2]}, 0.03)`
-        );
+            radialGradient.addColorStop(0, `rgba(${colors[0][0] + 10}, ${colors[0][1] + 10}, ${colors[0][2] + 10}, 0.1)`);
+            radialGradient.addColorStop(0.5, `rgba(${colors[2][0]}, ${colors[2][1]}, ${colors[2][2]}, 0.05)`);
+            radialGradient.addColorStop(
+                1,
+                `rgba(${colors[colors.length - 1][0]}, ${colors[colors.length - 1][1]}, ${colors[colors.length - 1][2]}, 0.03)`
+            );
 
-        ctx.globalCompositeOperation = 'overlay';
-        ctx.fillStyle = radialGradient;
-        ctx.fillRect(0, 0, width, height);
-        ctx.globalCompositeOperation = 'source-over';
-    }, [colorSchemes]);
+            ctx.globalCompositeOperation = 'overlay';
+            ctx.fillStyle = radialGradient;
+            ctx.fillRect(0, 0, width, height);
+            ctx.globalCompositeOperation = 'source-over';
+        },
+        [colorSchemes]
+    );
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -154,7 +196,7 @@ function OnboardingView({ onComplete = () => {}, onClose = () => {} }) {
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
 
-        const animate = (timestamp) => {
+        const animate = timestamp => {
             drawGradient(timestamp, ctx, canvas, currentSlide);
             animationIdRef.current = requestAnimationFrame(animate);
         };
@@ -169,7 +211,7 @@ function OnboardingView({ onComplete = () => {}, onClose = () => {} }) {
         };
     }, [currentSlide, drawGradient]);
 
-    const startColorTransition = (newSlide) => {
+    const startColorTransition = newSlide => {
         transitionStateRef.current = {
             isTransitioning: true,
             transitionStartTime: performance.now(),
@@ -228,7 +270,7 @@ function OnboardingView({ onComplete = () => {}, onClose = () => {} }) {
                         className="context-textarea"
                         placeholder="Paste your resume, job description, or any relevant context here..."
                         value={contextText}
-                        onChange={(e) => setContextText(e.target.value)}
+                        onChange={e => setContextText(e.target.value)}
                     />
                 )}
 
@@ -258,7 +300,7 @@ function OnboardingView({ onComplete = () => {}, onClose = () => {} }) {
                 </button>
 
                 <div className="progress-dots">
-                    {[0, 1, 2, 3, 4].map((index) => (
+                    {[0, 1, 2, 3, 4].map(index => (
                         <div
                             key={index}
                             className={`dot ${index === currentSlide ? 'active' : ''}`}

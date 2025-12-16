@@ -35,24 +35,26 @@ function CheatingDaddyApp() {
     const [shouldAnimateResponse, setShouldAnimateResponse] = useState(false);
     // eslint-disable-next-line no-unused-vars
     const [storageLoaded, setStorageLoaded] = useState(false);
-    
+
     const mainViewRef = useRef(null);
     const handleStartRef = useRef(null);
 
     // Helper functions for color manipulation
-    const hexToRgb = (hex) => {
+    const hexToRgb = hex => {
         const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-        return result ? {
-            r: parseInt(result[1], 16),
-            g: parseInt(result[2], 16),
-            b: parseInt(result[3], 16)
-        } : { r: 30, g: 30, b: 30 };
+        return result
+            ? {
+                  r: parseInt(result[1], 16),
+                  g: parseInt(result[2], 16),
+                  b: parseInt(result[3], 16),
+              }
+            : { r: 30, g: 30, b: 30 };
     };
 
     const lightenColor = (rgb, amount) => ({
         r: Math.min(255, rgb.r + amount),
         g: Math.min(255, rgb.g + amount),
-        b: Math.min(255, rgb.b + amount)
+        b: Math.min(255, rgb.b + amount),
     });
 
     const applyBackgroundAppearance = useCallback((backgroundColor, alpha) => {
@@ -86,16 +88,10 @@ function CheatingDaddyApp() {
     useEffect(() => {
         const loadFromStorage = async () => {
             try {
-                const [config, prefs] = await Promise.all([
-                    window.cheatingDaddy.storage.getConfig(),
-                    window.cheatingDaddy.storage.getPreferences()
-                ]);
+                const [config, prefs] = await Promise.all([window.cheatingDaddy.storage.getConfig(), window.cheatingDaddy.storage.getPreferences()]);
 
                 setCurrentView(config.onboarded ? 'main' : 'onboarding');
-                applyBackgroundAppearance(
-                    prefs.backgroundColor ?? '#1e1e1e',
-                    prefs.backgroundTransparency ?? 0.8
-                );
+                applyBackgroundAppearance(prefs.backgroundColor ?? '#1e1e1e', prefs.backgroundTransparency ?? 0.8);
                 setSelectedProfile(prefs.selectedProfile || 'interview');
                 setSelectedLanguage(prefs.selectedLanguage || 'en-US');
                 setSelectedScreenshotInterval(prefs.selectedScreenshotInterval || '5');
@@ -120,13 +116,13 @@ function CheatingDaddyApp() {
     useEffect(() => {
         if (window.require) {
             const { ipcRenderer } = window.require('electron');
-            
+
             const handleNewResponse = (_, response) => {
                 setResponses(prev => [...prev, response]);
                 setCurrentResponseIndex(prev => prev + 1);
                 setAwaitingNewResponse(false);
             };
-            
+
             const handleUpdateResponse = (_, response) => {
                 setResponses(prev => {
                     if (prev.length > 0) {
@@ -135,15 +131,30 @@ function CheatingDaddyApp() {
                     return [response];
                 });
             };
-            
+
+            /**
+             * UI intentionally hides API errors and cooldowns for minimal user distraction.
+             * Filter status to only show Idle or Working.
+             */
             const handleUpdateStatus = (_, status) => {
-                setStatusText(status);
+                if (!status) {
+                    setStatusText('Idle');
+                    return;
+                }
+                const lower = status.toLowerCase();
+                // Show Working only for active states
+                if (lower.includes('analyzing') || lower.includes('listening') || lower.includes('live') || lower.includes('working')) {
+                    setStatusText('Working');
+                } else {
+                    // Hide all other statuses (errors, rate limits, etc.) - show Idle
+                    setStatusText('Idle');
+                }
             };
-            
+
             const handleClickThroughToggled = (_, isEnabled) => {
                 setIsClickThrough(isEnabled);
             };
-            
+
             const handleReconnectFailed = (_, data) => {
                 setResponses(prev => [...prev, data.message]);
             };
@@ -178,11 +189,11 @@ function CheatingDaddyApp() {
             getCurrentView: () => currentView,
             handleStart: () => handleStartRef.current?.(),
             setStatus: setStatusText,
-            addNewResponse: (response) => {
+            addNewResponse: response => {
                 setResponses(prev => [...prev, response]);
                 setCurrentResponseIndex(prev => prev + 1);
             },
-            updateCurrentResponse: (response) => {
+            updateCurrentResponse: response => {
                 setResponses(prev => {
                     if (prev.length > 0) {
                         return [...prev.slice(0, -1), response];
@@ -198,7 +209,7 @@ function CheatingDaddyApp() {
     const handleCustomizeClick = () => setCurrentView('customize');
     const handleHelpClick = () => setCurrentView('help');
     const handleHistoryClick = () => setCurrentView('history');
-    
+
     const handleClose = async () => {
         if (['customize', 'help', 'history'].includes(currentView)) {
             setCurrentView('main');
@@ -254,57 +265,59 @@ function CheatingDaddyApp() {
         }
     };
 
-    const handleProfileChange = async (profile) => {
+    const handleProfileChange = async profile => {
         setSelectedProfile(profile);
         await window.cheatingDaddy.storage.updatePreference('selectedProfile', profile);
     };
 
-    const handleLanguageChange = async (language) => {
+    const handleLanguageChange = async language => {
         setSelectedLanguage(language);
         await window.cheatingDaddy.storage.updatePreference('selectedLanguage', language);
     };
 
-    const handleScreenshotIntervalChange = async (interval) => {
+    const handleScreenshotIntervalChange = async interval => {
         setSelectedScreenshotInterval(interval);
         await window.cheatingDaddy.storage.updatePreference('selectedScreenshotInterval', interval);
     };
 
-    const handleImageQualityChange = async (quality) => {
+    const handleImageQualityChange = async quality => {
         setSelectedImageQuality(quality);
         await window.cheatingDaddy.storage.updatePreference('selectedImageQuality', quality);
     };
 
     const handleBackClick = () => setCurrentView('main');
 
-    const handleExternalLinkClick = async (url) => {
+    const handleExternalLinkClick = async url => {
         if (window.require) {
             const { ipcRenderer } = window.require('electron');
             await ipcRenderer.invoke('open-external', url);
         }
     };
 
-    const handleSendText = async (message) => {
+    const handleSendText = async message => {
         const result = await window.cheatingDaddy.sendTextMessage(message);
         if (!result.success) {
-            console.error('Failed to send message:', result.error);
-            setStatusText('Error sending message: ' + result.error);
+            // UI intentionally hides API errors - log internally only
+            console.log('[Internal] Message send failed:', result.error);
+            // Stay calm - don't expose errors to user
+            setStatusText('Idle');
         } else {
-            setStatusText('Message sent...');
+            setStatusText('Analyzing…');
             setAwaitingNewResponse(true);
         }
     };
 
-    const handleResponseIndexChanged = (index) => {
+    const handleResponseIndexChanged = index => {
         setCurrentResponseIndex(index);
         setShouldAnimateResponse(false);
     };
 
     const handleOnboardingComplete = () => setCurrentView('main');
 
-    const handleLayoutModeChange = async (newLayoutMode) => {
+    const handleLayoutModeChange = async newLayoutMode => {
         setLayoutMode(newLayoutMode);
         await window.cheatingDaddy.storage.updateConfig('layout', newLayoutMode);
-        
+
         if (window.require) {
             try {
                 const { ipcRenderer } = window.require('electron');
@@ -323,20 +336,10 @@ function CheatingDaddyApp() {
     const renderCurrentView = () => {
         switch (currentView) {
             case 'onboarding':
-                return (
-                    <OnboardingView
-                        onComplete={handleOnboardingComplete}
-                        onClose={handleClose}
-                    />
-                );
+                return <OnboardingView onComplete={handleOnboardingComplete} onClose={handleClose} />;
             case 'main':
                 return (
-                    <MainView
-                        ref={mainViewRef}
-                        onStart={handleStart}
-                        onAPIKeyHelp={handleAPIKeyHelp}
-                        onLayoutModeChange={handleLayoutModeChange}
-                    />
+                    <MainView ref={mainViewRef} onStart={handleStart} onAPIKeyHelp={handleAPIKeyHelp} onLayoutModeChange={handleLayoutModeChange} />
                 );
             case 'customize':
                 return (
@@ -375,11 +378,11 @@ function CheatingDaddyApp() {
     };
 
     const viewClassMap = {
-        'assistant': 'assistant-view',
-        'onboarding': 'onboarding-view',
-        'customize': 'settings-view',
-        'help': 'help-view',
-        'history': 'history-view',
+        assistant: 'assistant-view',
+        onboarding: 'onboarding-view',
+        customize: 'settings-view',
+        help: 'help-view',
+        history: 'history-view',
     };
     const mainContentClass = `main-content ${viewClassMap[currentView] || 'with-border'}`;
 
@@ -399,9 +402,7 @@ function CheatingDaddyApp() {
                     isClickThrough={isClickThrough}
                 />
                 <div className={mainContentClass}>
-                    <div className="view-container">
-                        {renderCurrentView()}
-                    </div>
+                    <div className="view-container">{renderCurrentView()}</div>
                 </div>
             </div>
         </div>

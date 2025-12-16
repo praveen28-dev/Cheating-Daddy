@@ -218,14 +218,30 @@ function CustomizeView({
         let mainKey = e.key;
 
         switch (e.code) {
-            case 'ArrowUp': mainKey = 'Up'; break;
-            case 'ArrowDown': mainKey = 'Down'; break;
-            case 'ArrowLeft': mainKey = 'Left'; break;
-            case 'ArrowRight': mainKey = 'Right'; break;
-            case 'Enter': mainKey = 'Enter'; break;
-            case 'Space': mainKey = 'Space'; break;
-            case 'Backslash': mainKey = '\\'; break;
-            case 'KeyM': mainKey = 'M'; break;
+            case 'ArrowUp':
+                mainKey = 'Up';
+                break;
+            case 'ArrowDown':
+                mainKey = 'Down';
+                break;
+            case 'ArrowLeft':
+                mainKey = 'Left';
+                break;
+            case 'ArrowRight':
+                mainKey = 'Right';
+                break;
+            case 'Enter':
+                mainKey = 'Enter';
+                break;
+            case 'Space':
+                mainKey = 'Space';
+                break;
+            case 'Backslash':
+                mainKey = '\\';
+                break;
+            case 'KeyM':
+                mainKey = 'M';
+                break;
             default:
                 if (e.key.length === 1) {
                     mainKey = e.key.toUpperCase();
@@ -326,13 +342,31 @@ function CustomizeView({
     function renderSidebarIcon(icon) {
         const icons = {
             user: (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
                     <path d="M19 21V19C19 17.9391 18.5786 16.9217 17.8284 16.1716C17.0783 15.4214 16.0609 15 15 15H9C7.93913 15 6.92172 15.4214 6.17157 16.1716C5.42143 16.9217 5 17.9391 5 19V21"></path>
                     <circle cx="12" cy="7" r="4"></circle>
                 </svg>
             ),
             mic: (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
                     <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
                     <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
                     <line x1="12" y1="19" x2="12" y2="23"></line>
@@ -340,27 +374,63 @@ function CustomizeView({
                 </svg>
             ),
             globe: (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="2" y1="12" x2="22" y2="12"></line>
                     <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
                 </svg>
             ),
             display: (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
                     <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
                     <line x1="8" y1="21" x2="16" y2="21"></line>
                     <line x1="12" y1="17" x2="12" y2="21"></line>
                 </svg>
             ),
             camera: (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                     <circle cx="12" cy="13" r="4"></circle>
                 </svg>
             ),
             keyboard: (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
                     <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
                     <path d="M6 8h.001"></path>
                     <path d="M10 8h.001"></path>
@@ -373,13 +443,31 @@ function CustomizeView({
                 </svg>
             ),
             search: (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
             ),
             warning: (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
                     <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                     <line x1="12" y1="9" x2="12" y2="13"></line>
                     <line x1="12" y1="17" x2="12.01" y2="17"></line>
@@ -392,7 +480,7 @@ function CustomizeView({
     function renderProfileSection() {
         const profiles = getProfiles();
         const profileNames = getProfileNames();
-        const currentProfile = profiles.find((p) => p.value === selectedProfile);
+        const currentProfile = profiles.find(p => p.value === selectedProfile);
 
         return (
             <div className="profile-section">
@@ -403,8 +491,8 @@ function CustomizeView({
                             Profile Type
                             <span className="current-selection">{currentProfile?.name || 'Unknown'}</span>
                         </label>
-                        <select className="form-control" value={selectedProfile} onChange={(e) => onProfileChange(e.target.value)}>
-                            {profiles.map((profile) => (
+                        <select className="form-control" value={selectedProfile} onChange={e => onProfileChange(e.target.value)}>
+                            {profiles.map(profile => (
                                 <option key={profile.value} value={profile.value}>
                                     {profile.name}
                                 </option>
@@ -429,7 +517,7 @@ function CustomizeView({
 
     function renderAppearanceSection() {
         const themes = getThemes();
-        const currentTheme = themes.find((t) => t.value === theme);
+        const currentTheme = themes.find(t => t.value === theme);
 
         return (
             <>
@@ -441,7 +529,7 @@ function CustomizeView({
                             <span className="current-selection">{currentTheme?.name || 'Dark'}</span>
                         </label>
                         <select className="form-control" value={theme} onChange={handleThemeChange}>
-                            {themes.map((t) => (
+                            {themes.map(t => (
                                 <option key={t.value} value={t.value}>
                                     {t.name}
                                 </option>
@@ -455,7 +543,7 @@ function CustomizeView({
                             Layout Mode
                             <span className="current-selection">{layoutMode === 'compact' ? 'Compact' : 'Normal'}</span>
                         </label>
-                        <select className="form-control" value={layoutMode} onChange={(e) => onLayoutModeChange(e.target.value)}>
+                        <select className="form-control" value={layoutMode} onChange={e => onLayoutModeChange(e.target.value)}>
                             <option value="normal">Normal</option>
                             <option value="compact">Compact</option>
                         </select>
@@ -533,7 +621,7 @@ function CustomizeView({
 
     function renderLanguageSection() {
         const languages = getLanguages();
-        const currentLanguage = languages.find((l) => l.value === selectedLanguage);
+        const currentLanguage = languages.find(l => l.value === selectedLanguage);
 
         return (
             <>
@@ -544,8 +632,8 @@ function CustomizeView({
                             Speech Language
                             <span className="current-selection">{currentLanguage?.name || 'Unknown'}</span>
                         </label>
-                        <select className="form-control" value={selectedLanguage} onChange={(e) => onLanguageChange(e.target.value)}>
-                            {languages.map((language) => (
+                        <select className="form-control" value={selectedLanguage} onChange={e => onLanguageChange(e.target.value)}>
+                            {languages.map(language => (
                                 <option key={language.value} value={language.value}>
                                     {language.name}
                                 </option>
@@ -568,7 +656,7 @@ function CustomizeView({
                             Image Quality
                             <span className="current-selection">{selectedImageQuality.charAt(0).toUpperCase() + selectedImageQuality.slice(1)}</span>
                         </label>
-                        <select className="form-control" value={selectedImageQuality} onChange={(e) => onImageQualityChange(e.target.value)}>
+                        <select className="form-control" value={selectedImageQuality} onChange={e => onImageQualityChange(e.target.value)}>
                             <option value="high">High Quality</option>
                             <option value="medium">Medium Quality</option>
                             <option value="low">Low Quality</option>
@@ -599,7 +687,7 @@ function CustomizeView({
                             </tr>
                         </thead>
                         <tbody>
-                            {getKeybindActions().map((action) => (
+                            {getKeybindActions().map(action => (
                                 <tr key={action.key}>
                                     <td>
                                         <div className="action-name">{action.name}</div>
@@ -691,15 +779,24 @@ function CustomizeView({
 
     function renderSectionContent() {
         switch (activeSection) {
-            case 'profile': return renderProfileSection();
-            case 'appearance': return renderAppearanceSection();
-            case 'audio': return renderAudioSection();
-            case 'language': return renderLanguageSection();
-            case 'capture': return renderCaptureSection();
-            case 'keyboard': return renderKeyboardSection();
-            case 'search': return renderSearchSection();
-            case 'advanced': return renderAdvancedSection();
-            default: return renderProfileSection();
+            case 'profile':
+                return renderProfileSection();
+            case 'appearance':
+                return renderAppearanceSection();
+            case 'audio':
+                return renderAudioSection();
+            case 'language':
+                return renderLanguageSection();
+            case 'capture':
+                return renderCaptureSection();
+            case 'keyboard':
+                return renderKeyboardSection();
+            case 'search':
+                return renderSearchSection();
+            case 'advanced':
+                return renderAdvancedSection();
+            default:
+                return renderProfileSection();
         }
     }
 
@@ -708,7 +805,7 @@ function CustomizeView({
     return (
         <div className="settings-layout">
             <nav className="settings-sidebar">
-                {sections.map((section) => (
+                {sections.map(section => (
                     <button
                         key={section.id}
                         className={`sidebar-item ${activeSection === section.id ? 'active' : ''} ${section.danger ? 'danger' : ''}`}

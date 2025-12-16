@@ -45,13 +45,15 @@ function HelpView({ onExternalLinkClick = () => {} }) {
         }
     }
 
-    const formatKeybind = (keybind) => {
+    const formatKeybind = keybind => {
         return keybind.split('+').map((key, i) => (
-            <span key={i} className="key">{key}</span>
+            <span key={i} className="key">
+                {key}
+            </span>
         ));
     };
 
-    const handleExternalLinkClick = (url) => {
+    const handleExternalLinkClick = url => {
         onExternalLinkClick(url);
     };
 
@@ -159,11 +161,16 @@ function HelpView({ onExternalLinkClick = () => {} }) {
                             <div className="keyboard-group-title">Text Input</div>
                             <div className="shortcut-item">
                                 <span className="shortcut-description">Send message to AI</span>
-                                <div className="shortcut-keys"><span className="key">Enter</span></div>
+                                <div className="shortcut-keys">
+                                    <span className="key">Enter</span>
+                                </div>
                             </div>
                             <div className="shortcut-item">
                                 <span className="shortcut-description">New line in text input</span>
-                                <div className="shortcut-keys"><span className="key">Shift</span><span className="key">Enter</span></div>
+                                <div className="shortcut-keys">
+                                    <span className="key">Shift</span>
+                                    <span className="key">Enter</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -177,13 +184,28 @@ function HelpView({ onExternalLinkClick = () => {} }) {
                         <span>How to Use</span>
                     </div>
                     <div className="usage-steps">
-                        <div className="usage-step"><strong>Start a Session:</strong> Enter your Gemini API key and click "Start Session"</div>
-                        <div className="usage-step"><strong>Customize:</strong> Choose your profile and language in the settings</div>
-                        <div className="usage-step"><strong>Position Window:</strong> Use keyboard shortcuts to move the window to your desired location</div>
-                        <div className="usage-step"><strong>Click-through Mode:</strong> Use {formatKeybind(keybinds.toggleClickThrough)} to make the window click-through</div>
-                        <div className="usage-step"><strong>Get AI Help:</strong> The AI will analyze your screen and audio to provide assistance</div>
-                        <div className="usage-step"><strong>Text Messages:</strong> Type questions or requests to the AI using the text input</div>
-                        <div className="usage-step"><strong>Navigate Responses:</strong> Use {formatKeybind(keybinds.previousResponse)} and {formatKeybind(keybinds.nextResponse)} to browse through AI responses</div>
+                        <div className="usage-step">
+                            <strong>Start a Session:</strong> Enter your Gemini API key and click "Start Session"
+                        </div>
+                        <div className="usage-step">
+                            <strong>Customize:</strong> Choose your profile and language in the settings
+                        </div>
+                        <div className="usage-step">
+                            <strong>Position Window:</strong> Use keyboard shortcuts to move the window to your desired location
+                        </div>
+                        <div className="usage-step">
+                            <strong>Click-through Mode:</strong> Use {formatKeybind(keybinds.toggleClickThrough)} to make the window click-through
+                        </div>
+                        <div className="usage-step">
+                            <strong>Get AI Help:</strong> The AI will analyze your screen and audio to provide assistance
+                        </div>
+                        <div className="usage-step">
+                            <strong>Text Messages:</strong> Type questions or requests to the AI using the text input
+                        </div>
+                        <div className="usage-step">
+                            <strong>Navigate Responses:</strong> Use {formatKeybind(keybinds.previousResponse)} and{' '}
+                            {formatKeybind(keybinds.nextResponse)} to browse through AI responses
+                        </div>
                     </div>
                 </div>
 

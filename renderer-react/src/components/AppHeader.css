@@ -1,31 +1,42 @@
 /**
  * AppHeader Styles
- * Migrated from Lit.js component styles
+ * 
+ * UI REDESIGN: Clean glassmorphism header.
+ * - Subtle blur background
+ * - Minimal status indicator with accent color
+ * - No technical jargon visible
  */
 
 .header {
     -webkit-app-region: drag;
     display: flex;
     align-items: center;
-    padding: var(--header-padding);
+    padding: 10px 16px;
     background: var(--header-background);
-    border-bottom: 1px solid var(--border-color);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-glass);
+    font-family:
+        'Inter',
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
     cursor: default;
     user-select: none;
 }
 
 .header-title {
     flex: 1;
-    font-size: var(--header-font-size);
+    font-size: 13px;
     font-weight: 500;
     color: var(--text-color);
+    letter-spacing: -0.01em;
     -webkit-app-region: drag;
 }
 
 .header-actions {
     display: flex;
-    gap: var(--header-gap);
+    gap: 10px;
     align-items: center;
     -webkit-app-region: no-drag;
 }
@@ -120,4 +131,75 @@
 
 .update-button:hover {
     background: rgba(241, 76, 76, 0.1);
+}
+
+/**
+ * UI REDESIGN: Status-first header with presence indicator.
+ * Simple dot + text: ● Idle or ● Working
+ * No technical jargon, no errors, no stress.
+ */
+
+.elapsed-time {
+    font-size: 10px;
+    color: var(--text-muted);
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+}
+
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 20px;
+    background: var(--bg-tertiary);
+    transition: all 0.3s ease;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+/* Listening state - calm, attentive presence */
+.status-indicator.status-listening {
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.status-indicator.status-listening .status-dot {
+    background: var(--accent);
+    opacity: 0.6;
+}
+
+/* Thinking state - soft accent with gentle pulse */
+.status-indicator.status-thinking {
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.status-indicator.status-thinking .status-dot {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* Gentle pulse animation for thinking state */
+@keyframes dot-pulse {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scale(0.9);
+    }
+}
+
+.status-indicator.status-thinking .status-dot {
+    animation: dot-pulse 2s ease-in-out infinite;
 }

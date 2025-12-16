@@ -1,26 +1,42 @@
 /**
  * AssistantView Styles
- * Migrated from Lit.js component styles
+ * 
+ * UI REDESIGN: Response displayed as insight cards.
+ * - Glassmorphism card container
+ * - Improved typography and spacing
+ * - Calm, readable presentation
  */
 
 .assistant-view {
     height: 100%;
     display: flex;
     flex-direction: column;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family:
+        'Inter',
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
     cursor: default;
 }
 
 .response-container {
     height: calc(100% - 50px);
     overflow-y: auto;
-    font-size: var(--response-font-size, 16px);
-    line-height: 1.6;
-    background: var(--bg-primary);
-    padding: 12px;
+    font-size: 15px;
+    line-height: 1.7;
+    background: var(--bg-glass);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border-glass);
+    margin: 8px;
     scroll-behavior: smooth;
     user-select: text;
     cursor: text;
+    box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .response-container * {
@@ -30,6 +46,12 @@
 
 .response-container a {
     cursor: pointer;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.response-container a:hover {
+    text-decoration: underline;
 }
 
 /* Word display (no animation) */
@@ -37,46 +59,60 @@
     display: inline-block;
 }
 
-/* Markdown styling */
+/* Markdown styling - improved typography */
 .response-container h1,
 .response-container h2,
 .response-container h3,
 .response-container h4,
 .response-container h5,
 .response-container h6 {
-    margin: 1em 0 0.5em 0;
+    margin: 1.2em 0 0.6em 0;
     color: var(--text-color);
     font-weight: 600;
+    letter-spacing: -0.02em;
 }
 
-.response-container h1 { font-size: 1.6em; }
-.response-container h2 { font-size: 1.4em; }
-.response-container h3 { font-size: 1.2em; }
-.response-container h4 { font-size: 1.1em; }
-.response-container h5 { font-size: 1em; }
-.response-container h6 { font-size: 0.9em; }
+.response-container h1 {
+    font-size: 1.5em;
+}
+.response-container h2 {
+    font-size: 1.3em;
+}
+.response-container h3 {
+    font-size: 1.15em;
+}
+.response-container h4 {
+    font-size: 1.05em;
+}
+.response-container h5 {
+    font-size: 1em;
+}
+.response-container h6 {
+    font-size: 0.9em;
+}
 
 .response-container p {
-    margin: 0.6em 0;
+    margin: 0.8em 0;
     color: var(--text-color);
 }
 
 .response-container ul,
 .response-container ol {
-    margin: 0.6em 0;
+    margin: 0.8em 0;
     padding-left: 1.5em;
     color: var(--text-color);
 }
 
 .response-container li {
-    margin: 0.3em 0;
+    margin: 0.4em 0;
 }
 
 .response-container blockquote {
-    margin: 0.8em 0;
-    padding: 0.5em 1em;
-    border-left: 2px solid var(--border-default);
-    background: var(--bg-secondary);
+    margin: 1em 0;
+    padding: 0.8em 1.2em;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 8px 8px 0;
 }
 
 .response-container code {
@@ -155,9 +191,16 @@
 
 .text-input-container {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     margin-top: 8px;
+    padding: 8px;
     align-items: center;
+    background: var(--bg-glass);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 12px;
+    border: 1px solid var(--border-glass);
+    margin: 0 8px 8px 8px;
 }
 
 .text-input-container input {
@@ -165,15 +208,14 @@
     background: transparent;
     color: var(--text-color);
     border: none;
-    border-bottom: 1px solid var(--border-color);
-    padding: 8px 4px;
-    border-radius: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
     font-size: 13px;
 }
 
 .text-input-container input:focus {
     outline: none;
-    border-bottom-color: var(--text-color);
+    background: rgba(255, 255, 255, 0.03);
 }
 
 .text-input-container input::placeholder {
@@ -182,16 +224,27 @@
 
 .nav-button {
     background: transparent;
-    color: var(--text-secondary);
+    color: var(--text-muted);
     border: none;
-    padding: 6px;
-    border-radius: 3px;
+    padding: 8px;
+    border-radius: 8px;
     font-size: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.1s ease;
+    transition: all 0.2s ease;
     cursor: pointer;
+}
+
+.nav-button:hover:not(:disabled) {
+    background: var(--hover-background);
+    color: var(--text-color);
+}
+
+/* INTERVIEW NOTE: Minimal UI improvement - disabled state for better UX */
+.nav-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 
 .nav-button:hover {
@@ -223,20 +276,27 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    background: var(--btn-primary-bg, #ffffff);
-    color: var(--btn-primary-text, #000000);
+    background: var(--accent);
+    color: #ffffff;
     border: none;
-    padding: 6px 12px;
+    padding: 8px 14px;
     border-radius: 20px;
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.2s ease;
     white-space: nowrap;
+    box-shadow: 0 2px 8px var(--accent-soft);
 }
 
 .screen-answer-btn:hover {
-    background: var(--btn-primary-hover, #f0f0f0);
+    background: var(--start-button-hover-background);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--accent-glow);
+}
+
+.screen-answer-btn:active {
+    transform: translateY(0);
 }
 
 .screen-answer-btn svg {
@@ -255,23 +315,9 @@
     position: relative;
 }
 
+/* PROGRESSIVE DISCLOSURE: Hide technical tooltip by default for cleaner UX */
 .screen-answer-btn-wrapper .tooltip {
-    position: absolute;
-    bottom: 100%;
-    right: 0;
-    margin-bottom: 8px;
-    background: var(--tooltip-bg, #1a1a1a);
-    color: var(--tooltip-text, #ffffff);
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 11px;
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.15s ease, visibility 0.15s ease;
-    pointer-events: none;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    z-index: 100;
+    display: none;
 }
 
 .screen-answer-btn-wrapper .tooltip::after {
@@ -310,7 +356,7 @@
 .tooltip-note {
     margin-top: 6px;
     padding-top: 6px;
-    border-top: 1px solid rgba(255,255,255,0.1);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
     opacity: 0.5;
     font-size: 10px;
 }

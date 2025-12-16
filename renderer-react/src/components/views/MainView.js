@@ -5,11 +5,7 @@
 import React, { useState, useEffect, useImperativeHandle, forwardRef, useCallback } from 'react';
 import './MainView.css';
 
-const MainView = forwardRef(function MainView({
-    onStart = () => {},
-    onAPIKeyHelp = () => {},
-    onLayoutModeChange = () => {},
-}, ref) {
+const MainView = forwardRef(function MainView({ onStart = () => {}, onAPIKeyHelp = () => {}, onLayoutModeChange = () => {} }, ref) {
     const [apiKey, setApiKey] = useState('');
     const [isInitializing, setIsInitializing] = useState(false);
     const [showApiKeyError, setShowApiKeyError] = useState(false);
@@ -48,7 +44,7 @@ const MainView = forwardRef(function MainView({
 
     // Keyboard shortcut handler
     useEffect(() => {
-        const handleKeydown = (e) => {
+        const handleKeydown = e => {
             const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
             const isStartShortcut = isMac ? e.metaKey && e.key === 'Enter' : e.ctrlKey && e.key === 'Enter';
 
@@ -67,10 +63,10 @@ const MainView = forwardRef(function MainView({
         triggerApiKeyError: () => {
             setShowApiKeyError(true);
             setTimeout(() => setShowApiKeyError(false), 1000);
-        }
+        },
     }));
 
-    const handleInput = async (e) => {
+    const handleInput = async e => {
         const value = e.target.value;
         setApiKey(value);
         await window.cheatingDaddy.storage.setApiKey(value);
@@ -91,26 +87,25 @@ const MainView = forwardRef(function MainView({
 
     return (
         <div className="main-view">
-            <div className="welcome">Welcome</div>
+            <div className="welcome">Ready to assist</div>
 
             <div className="input-group">
                 <input
                     type="password"
-                    placeholder="Enter your Gemini API Key"
+                    placeholder="Your API key"
                     value={apiKey}
                     onChange={handleInput}
                     className={showApiKeyError ? 'api-key-error' : ''}
                 />
-                <button 
-                    onClick={handleStartClick} 
-                    className={`start-button ${isInitializing ? 'initializing' : ''}`}
-                >
+                <button onClick={handleStartClick} className={`start-button ${isInitializing ? 'initializing' : ''}`}>
                     {getStartButtonText()}
                 </button>
             </div>
             <p className="description">
                 dont have an api key?{' '}
-                <span onClick={onAPIKeyHelp} className="link">get one here</span>
+                <span onClick={onAPIKeyHelp} className="link">
+                    get one here
+                </span>
             </p>
         </div>
     );

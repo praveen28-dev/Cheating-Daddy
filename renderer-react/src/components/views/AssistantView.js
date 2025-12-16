@@ -12,14 +12,14 @@ import './AssistantView.css';
 marked.setOptions({
     breaks: true,
     gfm: true,
-    highlight: function(code, lang) {
+    highlight: function (code, lang) {
         if (lang && hljs.getLanguage(lang)) {
             try {
                 return hljs.highlight(code, { language: lang }).value;
             } catch (err) {}
         }
         return code;
-    }
+    },
 });
 
 function AssistantView({
@@ -36,6 +36,8 @@ function AssistantView({
     const responseContainerRef = useRef(null);
     const textInputRef = useRef(null);
 
+    // Profile names kept for potential future use
+    // eslint-disable-next-line no-unused-vars
     const profileNames = {
         interview: 'Job Interview',
         sales: 'Sales Call',
@@ -90,13 +92,19 @@ function AssistantView({
         }
     };
 
+    /**
+     * UI REDESIGN: Calm, interview-safe empty state.
+     * Feels like a quiet, intelligent background assistant.
+     */
     const getCurrentResponse = () => {
-        return responses.length > 0 && currentResponseIndex >= 0
-            ? responses[currentResponseIndex]
-            : `Hey, Im listening to your ${profileNames[selectedProfile] || 'session'}?`;
+        if (responses.length > 0 && currentResponseIndex >= 0) {
+            return responses[currentResponseIndex];
+        }
+        // Interview-safe empty state - calm and non-intrusive
+        return "**Ready when you are.**\n\nI'm here quietly in the background. When something useful appears, I'll share helpful observations.";
     };
 
-    const renderMarkdown = (content) => {
+    const renderMarkdown = content => {
         try {
             let rendered = marked.parse(content);
             rendered = wrapWordsInSpans(rendered);
@@ -107,12 +115,12 @@ function AssistantView({
         }
     };
 
-    const wrapWordsInSpans = (html) => {
+    const wrapWordsInSpans = html => {
         const parser = new DOMParser();
         const doc = parser.parseFromString(html, 'text/html');
         const tagsToSkip = ['PRE'];
 
-        const wrap = (node) => {
+        const wrap = node => {
             if (node.nodeType === Node.TEXT_NODE && node.textContent.trim() && !tagsToSkip.includes(node.parentNode.tagName)) {
                 const words = node.textContent.split(/(\s+)/);
                 const frag = document.createDocumentFragment();
@@ -187,14 +195,17 @@ function AssistantView({
         }
     };
 
-    const handleTextKeydown = (e) => {
+    const handleTextKeydown = e => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             handleSendText();
         }
     };
 
+    // Usage tracking kept but not displayed (progressive disclosure)
+    // eslint-disable-next-line no-unused-vars
     const getTotalUsed = () => flashCount + flashLiteCount;
+    // eslint-disable-next-line no-unused-vars
     const getTotalAvailable = () => 40;
 
     const handleScreenAnswer = async () => {
@@ -211,11 +222,7 @@ function AssistantView({
             <div className="response-container" ref={responseContainerRef}></div>
 
             <div className="text-input-container">
-                <button 
-                    className="nav-button" 
-                    onClick={navigateToPreviousResponse} 
-                    disabled={currentResponseIndex <= 0}
-                >
+                <button className="nav-button" onClick={navigateToPreviousResponse} disabled={currentResponseIndex <= 0}>
                     <svg width="24px" height="24px" strokeWidth="1.7" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M15 6L9 12L15 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"></path>
                     </svg>
@@ -223,22 +230,13 @@ function AssistantView({
 
                 {responses.length > 0 && <span className="response-counter">{responseCounter}</span>}
 
-                <button 
-                    className="nav-button" 
-                    onClick={navigateToNextResponse} 
-                    disabled={currentResponseIndex >= responses.length - 1}
-                >
+                <button className="nav-button" onClick={navigateToNextResponse} disabled={currentResponseIndex >= responses.length - 1}>
                     <svg width="24px" height="24px" strokeWidth="1.7" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M9 6L15 12L9 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"></path>
                     </svg>
                 </button>
 
-                <input 
-                    type="text" 
-                    ref={textInputRef}
-                    placeholder="Type a message to the AI..." 
-                    onKeyDown={handleTextKeydown} 
-                />
+                <input type="text" ref={textInputRef} placeholder="Ask me anything..." onKeyDown={handleTextKeydown} />
 
                 <div className="screen-answer-btn-wrapper">
                     <div className="tooltip">
@@ -256,8 +254,7 @@ function AssistantView({
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                             <path d="M15.98 1.804a1 1 0 0 0-1.96 0l-.24 1.192a1 1 0 0 1-.784.785l-1.192.238a1 1 0 0 0 0 1.962l1.192.238a1 1 0 0 1 .785.785l.238 1.192a1 1 0 0 0 1.962 0l.238-1.192a1 1 0 0 1 .785-.785l1.192-.238a1 1 0 0 0 0-1.962l-1.192-.238a1 1 0 0 1-.785-.785l-.238-1.192ZM6.949 5.684a1 1 0 0 0-1.898 0l-.683 2.051a1 1 0 0 1-.633.633l-2.051.683a1 1 0 0 0 0 1.898l2.051.684a1 1 0 0 1 .633.632l.683 2.051a1 1 0 0 0 1.898 0l.683-2.051a1 1 0 0 1 .633-.633l2.051-.683a1 1 0 0 0 0-1.898l-2.051-.683a1 1 0 0 1-.633-.633L6.95 5.684ZM13.949 13.684a1 1 0 0 0-1.898 0l-.184.551a1 1 0 0 1-.632.633l-.551.183a1 1 0 0 0 0 1.898l.551.183a1 1 0 0 1 .633.633l.183.551a1 1 0 0 0 1.898 0l.184-.551a1 1 0 0 1 .632-.633l.551-.183a1 1 0 0 0 0-1.898l-.551-.184a1 1 0 0 1-.633-.632l-.183-.551Z" />
                         </svg>
-                        <span>Analyze screen</span>
-                        <span className="usage-count">({getTotalUsed()}/{getTotalAvailable()})</span>
+                        <span>Get insights</span>
                     </button>
                 </div>
             </div>

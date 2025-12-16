@@ -1,6 +1,8 @@
 /**
  * MainView Styles
  * Migrated from Lit.js component styles
+ * 
+ * INTERVIEW NOTE: Minimal polish - slight margin/padding adjustments only.
  */
 
 .main-view {
@@ -9,23 +11,28 @@
     flex-direction: column;
     width: 100%;
     max-width: 480px;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family:
+        'Inter',
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
     cursor: default;
     user-select: none;
 }
 
 .welcome {
-    font-size: 20px;
-    margin-bottom: 6px;
+    font-size: 18px;
+    margin-bottom: 12px;
     font-weight: 500;
-    color: var(--text-color);
+    color: var(--text-secondary);
     margin-top: auto;
+    letter-spacing: -0.01em;
 }
 
 .input-group {
     display: flex;
-    gap: 10px;
-    margin-bottom: 16px;
+    gap: 12px;
+    margin-bottom: 18px;
 }
 
 .input-group input {
@@ -36,35 +43,37 @@
     background: var(--input-background);
     color: var(--text-color);
     border: 1px solid var(--border-color);
-    padding: 10px 12px;
+    padding: 12px 16px;
     width: 100%;
-    border-radius: 3px;
+    border-radius: 8px;
     font-size: 13px;
-    transition: border-color 0.1s ease;
+    transition: all 0.2s ease;
 }
 
 .main-view input:focus {
     outline: none;
-    border-color: var(--border-default);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .main-view input::placeholder {
     color: var(--placeholder-color);
 }
 
-/* Red blink animation for empty API key */
+/* Subtle highlight animation for empty API key (no red panic colors) */
 .main-view input.api-key-error {
-    animation: blink-red 0.6s ease-in-out;
-    border-color: var(--error-color);
+    animation: highlight-input 0.6s ease-in-out;
+    border-color: var(--accent);
 }
 
-@keyframes blink-red {
-    0%, 100% {
+@keyframes highlight-input {
+    0%,
+    100% {
         border-color: var(--border-color);
     }
     50% {
-        border-color: var(--error-color);
-        background: rgba(241, 76, 76, 0.1);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
     }
 }
 
@@ -72,20 +81,27 @@
     background: var(--start-button-background);
     color: var(--start-button-color);
     border: none;
-    padding: 10px 16px;
-    border-radius: 3px;
+    padding: 12px 20px;
+    border-radius: 8px;
     font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
     display: flex;
     align-items: center;
     gap: 8px;
-    transition: background 0.1s ease;
+    transition: all 0.2s ease;
     cursor: pointer;
+    box-shadow: 0 2px 8px var(--accent-soft);
 }
 
 .start-button:hover {
     background: var(--start-button-hover-background);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--accent-glow);
+}
+
+.start-button:active {
+    transform: translateY(0);
 }
 
 .start-button.initializing {

@@ -124,12 +124,8 @@ function HistoryView() {
 
         return (
             <div className="sessions-list">
-                {sessions.map((session) => (
-                    <div
-                        key={session.sessionId}
-                        className="session-item"
-                        onClick={() => handleSessionClick(session)}
-                    >
+                {sessions.map(session => (
+                    <div key={session.sessionId} className="session-item" onClick={() => handleSessionClick(session)}>
                         <div className="session-header">
                             <div className="session-date">{formatDate(session.createdAt)}</div>
                             <div className="session-time">{formatTime(session.createdAt)}</div>
@@ -177,7 +173,7 @@ function HistoryView() {
         // Flatten the conversation turns into individual messages
         const messages = [];
         if (conversationHistory) {
-            conversationHistory.forEach((turn) => {
+            conversationHistory.forEach(turn => {
                 if (turn.transcription) {
                     messages.push({
                         type: 'user',
@@ -246,13 +242,7 @@ function HistoryView() {
                             xmlns="http://www.w3.org/2000/svg"
                             color="currentColor"
                         >
-                            <path
-                                d="M15 6L9 12L15 18"
-                                stroke="currentColor"
-                                strokeWidth="1.7"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            />
+                            <path d="M15 6L9 12L15 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                         Back to Sessions
                     </button>
@@ -272,22 +262,13 @@ function HistoryView() {
                     </div>
                 </div>
                 <div className="view-tabs">
-                    <button
-                        className={`view-tab ${activeTab === 'conversation' ? 'active' : ''}`}
-                        onClick={() => handleTabClick('conversation')}
-                    >
+                    <button className={`view-tab ${activeTab === 'conversation' ? 'active' : ''}`} onClick={() => handleTabClick('conversation')}>
                         Conversation {hasConversation ? `(${conversationHistory.length})` : ''}
                     </button>
-                    <button
-                        className={`view-tab ${activeTab === 'screen' ? 'active' : ''}`}
-                        onClick={() => handleTabClick('screen')}
-                    >
+                    <button className={`view-tab ${activeTab === 'screen' ? 'active' : ''}`} onClick={() => handleTabClick('screen')}>
                         Screen {hasScreenAnalysis ? `(${screenAnalysisHistory.length})` : ''}
                     </button>
-                    <button
-                        className={`view-tab ${activeTab === 'context' ? 'active' : ''}`}
-                        onClick={() => handleTabClick('context')}
-                    >
+                    <button className={`view-tab ${activeTab === 'context' ? 'active' : ''}`} onClick={() => handleTabClick('context')}>
                         Context {hasContext ? '' : '(empty)'}
                     </button>
                 </div>

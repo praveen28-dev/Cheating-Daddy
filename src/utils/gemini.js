@@ -5,6 +5,27 @@ const { saveDebugAudio } = require('../audioUtils');
 const { getSystemPrompt } = require('./prompts');
 const { getAvailableModel, incrementLimitCount, getApiKey } = require('../storage');
 
+/**
+ * Rate Limit Handling (Simplified)
+ * ---------------------------------
+ * Rate limits are handled by skipping the current cycle.
+ * The app retries naturally on the next capture event.
+ *
+ * - No cooldown timers
+ * - No exponential backoff
+ * - No retry spam
+ * - Single API call per capture attempt
+ * - Rate-limit skips are logged once per session to avoid console noise.
+ * - In-flight guard prevents overlapping requests.
+ */
+
+// Rate limit log tracking - prevents console spam
+let rateLimitLogged = false;
+
+// In-flight request guard - prevents overlapping API calls
+let isGeminiRequestInProgress = false;
+let inFlightSkipLogged = false;
+
 // Conversation tracking variables
 let currentSessionId = null;
 let currentTranscription = '';
@@ -52,9 +73,7 @@ function buildContextMessage() {
 
     if (validTurns.length === 0) return null;
 
-    const contextLines = validTurns.map(turn =>
-        `[Interviewer]: ${turn.transcription.trim()}\n[Your answer]: ${turn.ai_response.trim()}`
-    );
+    const contextLines = validTurns.map(turn => `[Interviewer]: ${turn.transcription.trim()}\n[Your answer]: ${turn.ai_response.trim()}`);
 
     return `Session reconnected. Here's the conversation so far:\n\n${contextLines.join('\n\n')}\n\nContinue from here.`;
 }
@@ -74,7 +93,7 @@ function initializeNewSession(profile = null, customPrompt = null) {
         sendToRenderer('save-session-context', {
             sessionId: currentSessionId,
             profile: profile,
-            customPrompt: customPrompt || ''
+            customPrompt: customPrompt || '',
         });
     }
 }
@@ -110,7 +129,7 @@ function saveScreenAnalysis(prompt, response, model) {
         timestamp: Date.now(),
         prompt: prompt,
         response: response.trim(),
-        model: model
+        model: model,
     };
 
     screenAnalysisHistory.push(analysisEntry);
@@ -122,7 +141,7 @@ function saveScreenAnalysis(prompt, response, model) {
         analysis: analysisEntry,
         fullHistory: screenAnalysisHistory,
         profile: currentProfile,
-        customPrompt: currentCustomPrompt
+        customPrompt: currentCustomPrompt,
     });
 }
 
@@ -532,10 +551,30 @@ async function sendAudioToGemini(base64Data, geminiSessionRef) {
 }
 
 async function sendImageToGeminiHttp(base64Data, prompt) {
-    // Defensive validation: skip Gemini request if image data is missing or invalid
+    /**
+     * Rate limits are handled by skipping the current cycle.
+     * The app retries naturally on the next capture event.
+     */
+
+    // In-flight guard: skip if a request is already in progress
+    if (isGeminiRequestInProgress) {
+        if (!inFlightSkipLogged) {
+            console.log('[Gemini] Request skipped: previous request still in progress');
+            inFlightSkipLogged = true;
+        }
+        return { success: false, error: 'in-flight' };
+    }
+
+    // Defensive validation: skip if image data is missing or invalid
     if (!base64Data || typeof base64Data !== 'string' || base64Data.length === 0) {
         console.warn('sendImageToGeminiHttp: Skipping request - no valid image data provided');
         return { success: false, error: 'No valid image data provided' };
+    }
+
+    // Additional base64 validation - check minimum length for a valid JPEG
+    if (base64Data.length < 100) {
+        console.warn('sendImageToGeminiHttp: Skipping request - image data too small to be valid');
+        return { success: false, error: 'Image data too small' };
     }
 
     // Defensive validation: ensure prompt is a valid non-empty string
@@ -577,6 +616,9 @@ async function sendImageToGeminiHttp(base64Data, prompt) {
             },
         ];
 
+        // Set in-flight flag before making request
+        isGeminiRequestInProgress = true;
+
         console.log(`Sending image to ${model} (streaming)...`);
         const response = await ai.models.generateContentStream({
             model: model,
@@ -585,6 +627,11 @@ async function sendImageToGeminiHttp(base64Data, prompt) {
 
         // Increment count after successful call
         incrementLimitCount(model);
+
+        // Reset flags on success
+        rateLimitLogged = false;
+        inFlightSkipLogged = false;
+        isGeminiRequestInProgress = false;
 
         // Stream the response
         let fullText = '';
@@ -606,21 +653,42 @@ async function sendImageToGeminiHttp(base64Data, prompt) {
 
         return { success: true, text: fullText, model: model };
     } catch (error) {
-        // Handle rate limiting and service unavailability gracefully
+        /**
+         * Rate Limit Handling (Simplified)
+         * ---------------------------------
+         * 429/503 are non-fatal, expected conditions.
+         * Skip this cycle - next capture event will retry naturally.
+         */
         const statusCode = error?.status || error?.code || error?.response?.status;
         const errorMessage = error?.message || '';
-        
+
+        // Handle service overload (503) - skip this cycle
         if (statusCode === 503 || errorMessage.includes('503') || errorMessage.includes('overloaded')) {
-            console.warn('Gemini API: Service temporarily overloaded (503)');
-            return { success: false, error: 'AI service is temporarily unavailable. Please try again.' };
+            if (!rateLimitLogged) {
+                console.log('[Rate limit] Service overloaded - skipping cycles until success');
+                rateLimitLogged = true;
+            }
+            isGeminiRequestInProgress = false;
+            return { success: false, error: 'skipped' };
         }
-        
-        if (statusCode === 429 || errorMessage.includes('429') || errorMessage.includes('rate limit')) {
-            console.warn('Gemini API: Rate limit exceeded (429)');
-            return { success: false, error: 'AI service rate limit reached. Please wait a moment and try again.' };
+
+        // Handle rate limit (429) - skip this cycle
+        if (
+            statusCode === 429 ||
+            errorMessage.includes('429') ||
+            errorMessage.includes('rate limit') ||
+            errorMessage.includes('RESOURCE_EXHAUSTED')
+        ) {
+            if (!rateLimitLogged) {
+                console.log('[Rate limit] Quota exceeded - skipping cycles until success');
+                rateLimitLogged = true;
+            }
+            isGeminiRequestInProgress = false;
+            return { success: false, error: 'skipped' };
         }
-        
+
         console.error('Error sending image to Gemini HTTP:', error);
+        isGeminiRequestInProgress = false;
         return { success: false, error: error.message };
     }
 }

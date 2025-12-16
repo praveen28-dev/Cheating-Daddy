@@ -1,23 +1,36 @@
 /**
  * CheatingDaddyApp Styles
- * Migrated from Lit.js component styles
+ * 
+ * UI REDESIGN: Glassmorphism floating assistant panel.
+ * - Semi-transparent with backdrop blur
+ * - Rounded corners for modern feel
+ * - Soft borders for depth
  */
 
 .window-container {
     height: 100vh;
     overflow: hidden;
-    background: var(--bg-primary);
+    background: var(--bg-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 }
 
 .container {
     display: flex;
     flex-direction: column;
     height: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border-glass);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .main-content {
     flex: 1;
     padding: var(--main-content-padding);
+    padding-top: 18px;
     overflow-y: auto;
     background: var(--main-content-background);
 }
