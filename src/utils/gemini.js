@@ -532,6 +532,18 @@ async function sendAudioToGemini(base64Data, geminiSessionRef) {
 }
 
 async function sendImageToGeminiHttp(base64Data, prompt) {
+    // Defensive validation: skip Gemini request if image data is missing or invalid
+    if (!base64Data || typeof base64Data !== 'string' || base64Data.length === 0) {
+        console.warn('sendImageToGeminiHttp: Skipping request - no valid image data provided');
+        return { success: false, error: 'No valid image data provided' };
+    }
+
+    // Defensive validation: ensure prompt is a valid non-empty string
+    if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
+        console.warn('sendImageToGeminiHttp: Skipping request - no valid prompt provided');
+        return { success: false, error: 'No valid prompt provided' };
+    }
+
     // Get available model based on rate limits
     const model = getAvailableModel();
 
@@ -543,14 +555,26 @@ async function sendImageToGeminiHttp(base64Data, prompt) {
     try {
         const ai = new GoogleGenAI({ apiKey: apiKey });
 
+        // Construct parts array - MUST have text first, then inlineData
+        const textPart = { text: prompt.trim() };
+        const imagePart = {
+            inlineData: {
+                mimeType: 'image/jpeg',
+                data: base64Data,
+            },
+        };
+
+        // Final structural validation before API call
+        if (!textPart.text || !imagePart.inlineData.data) {
+            console.warn('sendImageToGeminiHttp: Skipping request - malformed parts structure');
+            return { success: false, error: 'Malformed request structure' };
+        }
+
         const contents = [
             {
-                inlineData: {
-                    mimeType: 'image/jpeg',
-                    data: base64Data,
-                },
+                role: 'user',
+                parts: [textPart, imagePart],
             },
-            { text: prompt },
         ];
 
         console.log(`Sending image to ${model} (streaming)...`);
@@ -582,6 +606,20 @@ async function sendImageToGeminiHttp(base64Data, prompt) {
 
         return { success: true, text: fullText, model: model };
     } catch (error) {
+        // Handle rate limiting and service unavailability gracefully
+        const statusCode = error?.status || error?.code || error?.response?.status;
+        const errorMessage = error?.message || '';
+        
+        if (statusCode === 503 || errorMessage.includes('503') || errorMessage.includes('overloaded')) {
+            console.warn('Gemini API: Service temporarily overloaded (503)');
+            return { success: false, error: 'AI service is temporarily unavailable. Please try again.' };
+        }
+        
+        if (statusCode === 429 || errorMessage.includes('429') || errorMessage.includes('rate limit')) {
+            console.warn('Gemini API: Rate limit exceeded (429)');
+            return { success: false, error: 'AI service rate limit reached. Please wait a moment and try again.' };
+        }
+        
         console.error('Error sending image to Gemini HTTP:', error);
         return { success: false, error: error.message };
     }

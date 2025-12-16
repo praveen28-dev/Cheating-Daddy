@@ -1,0 +1,210 @@
+/* HelpView styles */
+.help-view {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.help-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+.option-group {
+    margin-bottom: 20px;
+}
+
+.option-label {
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+    font-size: 13px;
+}
+
+.option-label svg {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    opacity: 0.7;
+}
+
+/* Community links */
+.community-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.community-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--button-bg);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    font-size: 13px;
+    color: var(--text-primary);
+}
+
+.community-link:hover {
+    background: var(--button-hover-bg);
+}
+
+.community-link svg {
+    width: 18px;
+    height: 18px;
+    opacity: 0.8;
+}
+
+/* Keyboard shortcuts */
+.keyboard-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.keyboard-group {
+    background: var(--card-bg);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.keyboard-group-title {
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.shortcut-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.shortcut-item:last-child {
+    border-bottom: none;
+}
+
+.shortcut-description {
+    font-size: 13px;
+    color: var(--text-primary);
+}
+
+.shortcut-keys {
+    display: flex;
+    gap: 4px;
+}
+
+.shortcut-keys .key,
+.key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    padding: 4px 8px;
+    background: var(--button-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: monospace;
+    color: var(--text-primary);
+}
+
+/* Description */
+.description {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+/* Usage steps */
+.usage-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.usage-step {
+    padding: 10px 12px;
+    background: var(--card-bg);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+.usage-step strong {
+    color: var(--accent-color);
+}
+
+.usage-step .key {
+    margin: 0 2px;
+}
+
+/* Profiles grid */
+.profiles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.profile-item {
+    padding: 12px;
+    background: var(--card-bg);
+    border-radius: 8px;
+}
+
+.profile-name {
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.profile-description {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+/* Compact mode */
+:global(.compact-layout) .help-container {
+    padding: 10px;
+}
+
+:global(.compact-layout) .option-group {
+    margin-bottom: 14px;
+}
+
+:global(.compact-layout) .keyboard-group {
+    padding: 8px;
+}
+
+:global(.compact-layout) .shortcut-item {
+    padding: 6px 0;
+}
+
+:global(.compact-layout) .profiles-grid {
+    grid-template-columns: 1fr;
+}
+
+:global(.compact-layout) .community-link {
+    padding: 8px 10px;
+    font-size: 12px;
+}
+
+:global(.compact-layout) .community-link svg {
+    width: 16px;
+    height: 16px;
+}
